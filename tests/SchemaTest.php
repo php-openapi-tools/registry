@@ -182,7 +182,7 @@ final class SchemaTest extends TestCase
         self::assertSame($registeredClassName, $registry->get($matching, $fallbackName));
     }
 
-    /** @return iterable<string, array{bool, string, array<string, mixed>, string, string, list<string>}> */
+    /** @return iterable<string, array{bool, string, array<string, mixed>, string, list<string>, string}> */
     public static function createsAliasWhenDuplicateIsAllowedProvider(): iterable
     {
         yield 'known schema from addClassName' => [
@@ -190,8 +190,8 @@ final class SchemaTest extends TestCase
             'ExistingClass',
             ['type' => 'string', 'title' => 'known'],
             'NewFallback',
-            'Schema\\ExistingClass',
             ['Schema\\NewFallback'],
+            'Schema\\ExistingClass',
         ];
 
         yield 'unknown schema from get' => [
@@ -199,8 +199,8 @@ final class SchemaTest extends TestCase
             'First',
             ['type' => 'boolean', 'title' => 'shared'],
             'Second',
-            'Schema\\First',
             ['Schema\\Second'],
+            'Schema\\First',
         ];
     }
 
@@ -215,8 +215,8 @@ final class SchemaTest extends TestCase
         string $existingClassName,
         array $schemaData,
         string $newFallbackName,
-        string $aliasForClassName,
         array $expectedAliases,
+        string $aliasForClassName,
     ): void {
         $registry  = new Schema(allowDuplicatedSchemas: true, useAliasesForDuplication: true);
         $schema    = new openAPISchema($schemaData);
