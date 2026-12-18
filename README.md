@@ -27,7 +27,7 @@ composer require openapi-tools/registry
 
 ## Usage
 
-These registries are created and passed through the gathering pipeline in [`openapi-tools/gatherer`](https://github.com/php-openapi-tools/gatherer). The examples below show how each registry behaves on its own.
+The gathering pipeline in [`openapi-tools/gatherer`](https://github.com/php-openapi-tools/gatherer) creates these registries and passes them along. The examples below show how each registry behaves on its own.
 
 ### Schema registry
 
@@ -54,11 +54,11 @@ $other = new OpenApiSchema(['type' => 'string', 'format' => 'uuid']);
 $registry->get($other, 'Uuid'); // 'Uuid'
 ```
 
-Array schemas are unwrapped to their `items` schema before lookup. When the same PHP object is passed again, the cached class name is returned regardless of the fallback name.
+The registry unwraps array schemas to their `items` schema before lookup. Passing the same PHP object again returns the cached class name, whatever the fallback name.
 
 #### Unknown schemas
 
-Schemas resolved via `get()` that were not pre-registered are collected and can be drained for a second gathering pass. This is how [`Gatherer`](https://github.com/php-openapi-tools/gatherer) discovers nested schemas referenced during property and operation gathering:
+The registry collects every schema `get()` resolves that you didn't pre-register, so you can drain them for a second gathering pass. This is how [`Gatherer`](https://github.com/php-openapi-tools/gatherer) discovers nested schemas referenced during property and operation gathering:
 
 ```php
 while ($registry->hasUnknownSchemas()) {
@@ -72,7 +72,7 @@ Each call to `unknownSchemas()` yields the current batch and clears the internal
 
 #### Duplicates and aliases
 
-When `allowDuplicatedSchemas` is `true` and `useAliasesForDuplication` is `true`, a schema with the same JSON structure as an existing one still receives a new class name, and the duplicate is recorded as an alias:
+When `allowDuplicatedSchemas` is `true` and `useAliasesForDuplication` is `true`, a schema with the same JSON structure as an existing one still receives a new class name, and the registry records the duplicate as an alias:
 
 ```php
 $registry = new Schema(
@@ -90,13 +90,13 @@ iterator_to_array($registry->aliasesForClassName('Schema\\ExistingClass'));
 // ['Schema\\NewFallback']
 ```
 
-When duplicates are allowed but aliases are disabled, each occurrence gets its own class name with no alias mapping.
+With `allowDuplicatedSchemas` set to `true` and `useAliasesForDuplication` set to `false`, each occurrence gets its own class name with no alias mapping.
 
 When the fallback name is already taken by another unknown schema, the registry appends an incrementing suffix (`Foo`, `FooB`, `FooC`, …).
 
 ### Contract registry
 
-The contract registry assigns class names to inline object schemas used as contracts (nested shapes embedded in a parent schema). It does not deduplicate by JSON content—only by object identity and fallback name collision:
+The contract registry assigns class names to inline object schemas used as contracts (nested shapes embedded in a parent schema). It doesn't deduplicate by JSON content. The same schema object gets its cached class name back, and a colliding fallback name gets an incrementing suffix:
 
 ```php
 use cebe\openapi\spec\Schema as OpenApiSchema;
@@ -120,7 +120,7 @@ Like `unknownSchemas()` on the schema registry, `contracts()` drains and clears 
 
 ### Throwable schema registry
 
-Operations that return error status codes register their response schema class names so generators can treat them as throwables:
+Operations that return error status codes register their response schema class names so generators can treat them as [`Throwable`](https://www.php.net/manual/en/class.throwable.php):
 
 ```php
 use OpenAPITools\Registry\ThrowableSchema;
@@ -133,14 +133,16 @@ $throwables->has('Schema\\NotFound'); // true
 
 ## Contributing
 
-Please see [CONTRIBUTING](CONTRIBUTING.md) for details.
+Please see [`CONTRIBUTING.md`](CONTRIBUTING.md) for details.
 
 ## License
 
 The MIT License (MIT)
 
-Copyright (c) 2026 Cees-Jan Kiewiet
+Copyright © 2026 Cees-Jan Kiewiet
 
+<!-- vale proselint.CurlyQuotes = NO -->
+<!-- vale write-good = NO -->
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
@@ -151,6 +153,7 @@ furnished to do so, subject to the following conditions:
 The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
+<!-- vale neighbor.AllCapsProse = NO -->
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -158,3 +161,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+<!-- vale neighbor.AllCapsProse = yes -->
+<!-- vale write-good = yes -->
+<!-- vale proselint.CurlyQuotes = yes -->
