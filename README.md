@@ -139,7 +139,7 @@ Please see [`CONTRIBUTING.md`](CONTRIBUTING.md) for details.
 
 The MIT License (MIT)
 
-Copyright © 2026 Cees-Jan Kiewiet
+Copyright © 2027 Cees-Jan Kiewiet
 
 <!-- vale proselint.CurlyQuotes = NO -->
 <!-- vale write-good = NO -->
